@@ -18,6 +18,8 @@ SYNC = {"co", "khong", "chua_kiem"}
 BUDGET, PER_TRACK, PER_SEQ = 30, 3, 10
 REQUIRED_TH = ("calib_min_frames", "size_cv", "yaw_jump_deg", "v_max_car_ms", "no_support_frames", "moving_px")
 FORBIDDEN = re.compile(r"(\.(bin|pcd|jpe?g|png|zip|xml)$|manifest|credentials|answer_key|(^|/)coach_)", re.I)
+# README figures captured from public PandaSet data; they ship with the template.
+README_IMAGES = {"docs/images/cvat/mot-frame-cvat-3d.png", "docs/images/cvat/ba-camera-cung-thoi-diem.png"}
 CHECKPOINTS = {
     "team": ("team.md",),
     "thresholds": ("thresholds.yaml",) + tuple(f"track_health_0{i}.csv" for i in range(1, 5)),
@@ -114,7 +116,7 @@ def tracked_leaks():
         files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
-    return [n for n in files.splitlines() if FORBIDDEN.search(n)]
+    return [n for n in files.splitlines() if FORBIDDEN.search(n) and n not in README_IMAGES]
 
 
 def check_submission(out, checkpoint):

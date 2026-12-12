@@ -45,6 +45,54 @@ Sau buổi này, bạn làm được:
 | Giữ đúng quy định dữ liệu | [RULES.md](RULES.md) | Không commit dữ liệu |
 | Nộp bài | [SUBMISSION.md](SUBMISSION.md) | Tag `lock-d27` |
 
+## Hướng dẫn bằng hình · Thử nhìn trước khi mở lời giải
+
+Hai hình dưới đây là ảnh chụp CVAT 3D thật, chạy trên dữ liệu công khai PandaSet (cảnh 091). Hình A cho thấy CVAT ghép point cloud với ảnh camera thế nào. Hình B đặt ba ảnh camera cạnh nhau, trong đó có lỗi được cấy có chủ đích. Không hình nào dùng dữ liệu VinFast. Camera của PandaSet có thông số khác với dữ liệu lab, nên số pixel trong lời giải chỉ để minh họa. Nguồn và giấy phép ghi ở [docs/images/cvat/NGUON-ANH.md](docs/images/cvat/NGUON-ANH.md).
+
+### A · Một frame trong CVAT 3D
+
+![Ảnh chụp CVAT 3D. Bên trái là point cloud LiDAR nhìn xiên với hộp đỏ cho xe đang chạy và hàng hộp xanh cho bãi xe đỗ bên phải đường. Bên phải là ảnh camera trước cùng frame, với các hộp đó được chiếu lên ảnh. Năm vòng số vàng đánh dấu xe thu dữ liệu, bãi xe đỗ, xe đang chạy và các hộp tương ứng trên ảnh.](docs/images/cvat/mot-frame-cvat-3d.png)
+
+| Số | Nhìn gì |
+| --- | --- |
+| 1 | Tâm các vòng tròn LiDAR là xe thu dữ liệu. |
+| 2 | Hàng hộp xanh `xe_do`: bãi xe đứng yên bên phải đường. |
+| 3 | Hộp đỏ `xe_chay`: xe đang chạy cùng chiều. |
+| 4 | Cùng một xe chạy, nhìn trên ảnh camera. Hộp ôm vừa thân xe. |
+| 5 | Hàng xe đỗ của số 2, nhìn trên ảnh camera. |
+
+**Thử nhìn:** Hộp ở số 4 và số 5 do ai vẽ lên ảnh, người gán nhãn hay CVAT? Nếu calibration của camera này sai, cái gì trong hình sẽ đổi: point cloud, cuboid 3D hay hộp trên ảnh?
+
+<details>
+<summary>Mở lời giải · Hộp trên ảnh đến từ đâu</summary>
+
+Người gán nhãn chỉ vẽ cuboid trong không gian 3D, khớp với điểm LiDAR. CVAT lấy cuboid đó, đổi sang hệ tọa độ camera bằng ngoại tham số (vị trí, góc đặt camera), rồi chiếu lên ảnh bằng nội tham số (tiêu cự, tâm ảnh). Nếu calibration sai thì **chỉ hộp trên ảnh** dời đi. Point cloud và cuboid 3D vẫn y nguyên.
+
+Vì vậy khi hộp ôm khít điểm LiDAR mà vẫn lệch trên ảnh, đừng vội sửa nhãn. Nghi calibration hoặc đồng bộ thời gian trước. Hình B giúp tách hai nguyên nhân này.
+
+</details>
+
+### B · Ba ảnh camera, cùng một thời điểm
+
+![Ba ảnh camera trước của cùng một frame, xếp dọc và đánh số Ảnh 1, Ảnh 2, Ảnh 3. Mỗi ảnh có cuboid do CVAT chiếu lên. Bên phải mỗi ảnh có hai ô phóng to: một xe sedan đang chạy ở làn trái và hàng xe đỗ phía sau xe minivan.](docs/images/cvat/ba-camera-cung-thoi-diem.png)
+
+Một ảnh khớp, một ảnh lệch calibration, một ảnh lệch đồng bộ thời gian. Mẹo: so xe đỗ với xe chạy, như sơ đồ [calib-vs-sync.svg](docs/images/calib-vs-sync.svg).
+
+**Thử nhìn:** Ảnh nào là ảnh nào? Nhìn hai ô phóng to trước, rồi mới nhìn ảnh lớn. Ghi lại lý do của bạn bằng một câu cho mỗi ảnh.
+
+<details>
+<summary>Mở lời giải · Khớp, lệch calibration, lệch đồng bộ</summary>
+
+| Ảnh | Xe đỗ | Xe chạy | Kết luận |
+| --- | --- | --- | --- |
+| 2 | Khớp | Khớp | **Khớp.** Dùng làm mốc để so. |
+| 3 | Dời sang trái | Dời sang trái, cùng một khoảng | **Lệch calibration.** Giá camera bị xoay nhẹ, nên mọi hộp dời khoảng 34 px trên ảnh này, bất kể xe đỗ hay chạy. |
+| 1 | Khớp | Hộp tụt lại sau thân xe | **Lệch đồng bộ.** Ảnh và nhãn lệch nhau 0,2 s. Xe đỗ không di chuyển nên vẫn khớp. Xe chạy đã đi thêm 2,4–3,4 m trong khoảng đó, nên hộp trượt khỏi thân xe. |
+
+Lệch calibration không phụ thuộc vận tốc: xe đỗ và xe chạy lệch như nhau. Lệch đồng bộ tăng theo vận tốc: xe đỗ khớp, xe càng nhanh càng lệch. Khi làm lab, đo cả hai nhóm xe trước khi mở ảnh.
+
+</details>
+
 ## Chuẩn bị (trước buổi)
 
 1. Fork repo này về tài khoản của một thành viên, thêm cả nhóm làm collaborator, mỗi người clone fork.

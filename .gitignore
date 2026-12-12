@@ -18,3 +18,7 @@ coach_*
 .cvat-*credentials*
 __pycache__/
 .venv/
+
+# Public PandaSet CVAT captures for the README (no VinFast data)
+!docs/images/cvat/mot-frame-cvat-3d.png
+!docs/images/cvat/ba-camera-cung-thoi-diem.png
