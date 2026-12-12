@@ -4,5 +4,5 @@
 | --- | --- | --- | --- | --- |
 | | | Release / Hold / Rework | | |
 
-Mã nguyên nhân: LBL (người gán nhãn), MDL (pre-label model), SNS (cảm biến/calib), PRC (xử lý dữ liệu/đồng bộ).
+Mã nguyên nhân: `LBL` (người gán nhãn; box ma chấp nhận cả `MDL`), `MDL` (mô hình tiền gán nhãn / box ma), `SNS` (cảm biến/calib; đồng bộ chấp nhận cả `PRC`), `PRC` (quy trình/xử lý dữ liệu; đồng bộ chấp nhận cả `SNS`).
 Hold: ghi rõ cần kiểm gì thêm.

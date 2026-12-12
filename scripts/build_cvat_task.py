@@ -36,12 +36,12 @@ def load_sequence(seq_dir, cams):
     once_json = seq_dir / f"{seq_dir.name}.json"   # public ONCE: data/<id>/<id>.json
     calib_file = seq_dir / "calib.json" if (seq_dir / "calib.json").exists() else once_json
     if calib_file.exists():  # VinFast export or public ONCE
-        raw = json.loads(calib_file.read_text())["calib"]
+        raw = json.loads(calib_file.read_text(encoding="utf-8"))["calib"]
         lidar_dir = seq_dir / "lidar" if (seq_dir / "lidar").is_dir() else seq_dir / "lidar_roof"
         frames = [(p.stem, p) for p in sorted(lidar_dir.glob("*.bin"))]
         calib = {c: {"K": raw[c]["cam_intrinsic"], "mount": lambda i, m=raw[c]["cam_to_velo"]: m} for c in raw}
     else:  # synthetic kit
-        raw = json.loads((seq_dir / "calib_log.json").read_text())
+        raw = json.loads((seq_dir / "calib_log.json").read_text(encoding="utf-8"))
         frames = [(p.stem, p) for p in sorted((seq_dir / "lidar").glob("*.pcd"))]
         calib = {c: {"K": raw["intrinsic"][c], "mount": lambda i, m=m: m[i]}
                  for c, m in raw["cam_to_velo_by_frame"].items()}
@@ -69,8 +69,10 @@ def build(seq_dir, out_zip, cams=None, max_frames=None, perturb=None):
     if perturb:
         cam, deg, start = perturb.split(":")
         fault = {"kind": "calib", "cam": cam, "deg": float(deg), "frame_from": int(start)}
-    tmp = Path(out_zip).with_suffix(".tmp.pcd")
-    with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as archive:
+    out_path = Path(out_zip).expanduser()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out_path.with_suffix(".tmp.pcd")
+    with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as archive:
         for idx, (stem, lidar) in enumerate(frames):
             archive.writestr(f"{stem}/{stem}.pcd", pcd_bytes(lidar, tmp))
             for cam, info in calib.items():
@@ -100,7 +102,9 @@ def main():
     args = parser.parse_args()
     fault = build(args.seq, args.out, args.cams, args.frames, args.perturb)
     if fault and args.key:
-        Path(args.key).write_text(json.dumps({"sequence": Path(args.seq).name, "faults": [fault]}, indent=1))
+        key_path = Path(args.key).expanduser()
+        key_path.parent.mkdir(parents=True, exist_ok=True)
+        key_path.write_text(json.dumps({"sequence": Path(args.seq).name, "faults": [fault]}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

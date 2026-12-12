@@ -1,6 +1,6 @@
 # Phiếu cá nhân · Day 27
 
-Mỗi người giữ một bản trong `local/` (không nộp). Exit ticket nộp theo phiếu của coach.
+Dùng phiếu này để ghi nháp trong `local/` trong giờ học, sau đó tổng hợp vào báo cáo cá nhân `report/team/<MSSV>_<HoTen>.md` (mẫu sẵn ở [report/team/MSSV_HoTen.md](../report/team/MSSV_HoTen.md)). Nếu coach phát thêm form Exit ticket riêng thì nộp theo cả hướng dẫn của coach.
 
 | Câu | Trả lời của tôi |
 | --- | --- |

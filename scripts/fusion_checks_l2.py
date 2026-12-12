@@ -59,9 +59,9 @@ def runs(frames, min_len=1):
 
 def load_context(seq_dir, th):
     seq_dir = Path(seq_dir)
-    labels = json.loads((seq_dir / "labels.json").read_text())["frames"]
-    calib = json.loads((seq_dir / "calib_log.json").read_text())
-    dets = {f["frame"]: f["cameras"] for f in json.loads((seq_dir / "detections_2d.json").read_text())["frames"]}
+    labels = json.loads((seq_dir / "labels.json").read_text(encoding="utf-8"))["frames"]
+    calib = json.loads((seq_dir / "calib_log.json").read_text(encoding="utf-8"))
+    dets = {f["frame"]: f["cameras"] for f in json.loads((seq_dir / "detections_2d.json").read_text(encoding="utf-8"))["frames"]}
     tracks = {}
     for frame in labels:
         for obj in frame["objects"]:
@@ -221,7 +221,8 @@ def rule_template(ctx):
 
 
 def track_health(ctx, path):
-    with open(path, "w", newline="") as handle:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["seq", "track_id", "frames", "speed_ms", "l_mean", "size_cv", "max_yaw_jump_deg",
                          "median_residual_px"])
@@ -242,7 +243,7 @@ def main():
     parser.add_argument("--out")
     parser.add_argument("--health")
     args = parser.parse_args()
-    th = {**DEFAULTS, **(yaml.safe_load(Path(args.thresholds).read_text()) or {})}
+    th = {**DEFAULTS, **(yaml.safe_load(Path(args.thresholds).read_text(encoding="utf-8")) or {})}
     ctx = load_context(args.seq, th)
     if args.health:
         track_health(ctx, args.health)
@@ -251,7 +252,8 @@ def main():
         if unknown:
             raise SystemExit(f"unknown rules in rules_on: {unknown}; available: {sorted(RULES)}")
         flags = [f for name in th["rules_on"] for f in RULES[name](ctx)]
-        with open(args.out, "w", newline="") as handle:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        with open(args.out, "w", newline="", encoding="utf-8") as handle:
             writer = csv.DictWriter(handle, fieldnames=list(flag(ctx, "", "", "").keys()))
             writer.writeheader()
             writer.writerows(flags)

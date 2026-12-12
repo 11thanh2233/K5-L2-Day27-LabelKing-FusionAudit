@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
-SCRIPTS = ("fusion_checks_l2.py", "build_cvat_task.py")
+SCRIPTS = ("fusion_checks_l2.py", "build_cvat_task.py", "push_cvat_labels.py")
 SEQ_FILES = ("labels.json", "calib_log.json", "detections_2d.json")
 
 
@@ -48,6 +48,10 @@ def main():
         if (args.data / "coach").exists():
             problems.append("gói có thư mục coach/: dừng lại và báo coach")
     if args.cvat_url:
+        try:
+            __import__("cvat_sdk")
+        except ImportError:
+            problems.append("thiếu cvat-sdk để đẩy cuboid lên CVAT (chạy: python -m pip install -r requirements.txt)")
         try:
             version = cvat_version(args.cvat_url)
             major_minor = tuple(int(x) for x in version.split(".")[:2])

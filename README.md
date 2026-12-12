@@ -10,7 +10,7 @@
 
 <h3 align="center">Ảnh, điểm LiDAR và cuboid không khớp nhau.<br><em>Nguồn nào sai, ở camera nào, từ frame nào?</em></h3>
 
-<p align="center"><a href="docs/lab-day27.html"><b>Mở bài lab đầy đủ (HTML)</b></a></p>
+<p align="center"><b>Bài nhóm (4–5 người)</b> · Một repo fork công khai chung, từng thành viên tự nộp link trên LMS · Tài liệu đầy đủ dạng HTML: mở tệp cục bộ <code>docs/lab-day27.html</code> bằng trình duyệt sau khi clone.</p>
 
 ---
 
@@ -37,13 +37,13 @@ Sau buổi này, bạn làm được:
 
 | Bạn muốn làm gì? | Mở gì trước? | Bạn làm ra gì? |
 | --- | --- | --- |
-| Hiểu bài và lịch buổi | [docs/lab-day27.html](docs/lab-day27.html) | Biết sáu chặng và mốc nộp |
-| Chạy từng chặng | [ngay-27/lab-27.md](ngay-27/lab-27.md) | `ket-qua/` theo mốc |
-| Theo dõi mốc giờ | [CHECKPOINTS.md](CHECKPOINTS.md) · [đồng hồ](docs/lab/timer-lab-27.html) | Mốc qua `labkit --checkpoint` |
-| Chia vai trong nhóm | [TEAM.md](TEAM.md) | `ket-qua/team.md` |
+| Chạy từng chặng (Windows & macOS/Linux) | [ngay-27/lab-27.md](ngay-27/lab-27.md) | `ket-qua/` theo mốc |
+| Đọc bài đầy đủ sau khi clone | `docs/lab-day27.html` (mở trình duyệt cục bộ) | Biết sáu chặng và chữ ký lỗi |
+| Theo dõi mốc giờ | [CHECKPOINTS.md](CHECKPOINTS.md) · `docs/lab/timer-lab-27.html` | Mốc qua `labkit --checkpoint` |
+| Chia vai & khai báo MSSV | [TEAM.md](TEAM.md) | `TEAM.md` ở gốc repo |
 | Biết cách chấm | [RUBRIC.md](RUBRIC.md) | — |
 | Giữ đúng quy định dữ liệu | [RULES.md](RULES.md) | Không commit dữ liệu |
-| Nộp bài | [SUBMISSION.md](SUBMISSION.md) | Tag `lock-d27` |
+| Xem mẫu tên repo, hạn nộp GMT+7 | [SUBMISSION.md](SUBMISSION.md) | Tag `lock-d27`, `report/team/` |
 
 ## Hướng dẫn bằng hình · Thử nhìn trước khi mở lời giải
 
@@ -95,7 +95,7 @@ Lệch calibration không phụ thuộc vận tốc: xe đỗ và xe chạy lệ
 
 ## Chuẩn bị (trước buổi)
 
-1. Fork repo này về tài khoản của một thành viên, thêm cả nhóm làm collaborator, mỗi người clone fork.
+1. Một thành viên fork repo đề gốc theo đúng mẫu tên `K5-<Level>-DAY27-<TenNhom>-FusionAudit` trong [SUBMISSION.md](SUBMISSION.md), để chế độ **public**, mời cả nhóm làm collaborator; mọi người clone bằng URL HTTPS của fork nhóm.
 2. Cài phụ thuộc và kiểm máy:
 
    ```sh
@@ -103,17 +103,18 @@ Lệch calibration không phụ thuộc vận tốc: xe đỗ và xe chạy lệ
    python check_setup.py
    ```
 
-3. CVAT local tại `http://localhost:8080` như Day 12–13. Cần **v2.84.0 trở lên** để CVAT chiếu cuboid 3D lên ảnh camera. Bản cũ hơn thì chạy `bash scripts/upgrade_cvat.sh <thư-mục-cvat>` (sao lưu volume trước, in lệnh khôi phục).
-4. Đầu buổi coach phát zip gói thực hành. Giải nén vào `data/` (đã nằm trong `.gitignore`):
+3. CVAT local tại `http://localhost:8080` như Day 12–13. Cần **v2.84.0 trở lên** để CVAT chiếu cuboid 3D lên ảnh camera. Bản cũ hơn thì nâng cấp bằng `bash scripts/upgrade_cvat.sh <thư-mục-cvat>` (trên Windows dùng Git Bash hoặc WSL; script sao lưu volume trước và in lệnh khôi phục).
+4. Đầu buổi coach phát `day27_practice.zip`. Giải nén vào `data/` (đã nằm trong `.gitignore`):
 
    ```sh
    python check_setup.py --data data --cvat-url http://localhost:8080
    ```
 
-5. Tạo task 3D trong CVAT cho từng sequence, đặt tên `D27-<NHOM>-seq0N`. Zip ghi ra ngoài repo:
+5. Đóng gói zip ảnh + point cloud + calibration ra ngoài repo, rồi tạo task 3D kèm nạp sẵn cuboid từ `labels.json` lên CVAT:
 
    ```sh
    python scripts/build_cvat_task.py --seq data/sequence_01 --out ../d27-cvat/seq01.zip
+   python scripts/push_cvat_labels.py create --seq data/sequence_01 --zip ../d27-cvat/seq01.zip --group <NHOM> --host http://localhost:8080 --user <tai-khoan>
    ```
 
 ## Lịch 180 phút
@@ -130,13 +131,13 @@ gantt
   T6 Trình bày, chất vấn :t6, after t5, 45m
 ```
 
-| Phút | Task | Nộp trong `ket-qua/` |
+| Phút | Task | Nộp trong repo |
 | --- | --- | --- |
-| 0–15 | T1 Ba nhân chứng | `team.md` |
-| 15–40 | T2 Sức khỏe track, chọn ngưỡng | `track_health_01..04.csv`, `thresholds.yaml` |
-| 40–80 | T3 Chạy bộ kiểm tra, xác nhận cờ | `flags_01..04.csv`, `audit_log.csv`, `check_report.md` |
-| 80–95 | T4 Tag `lock-d27`, chạy một lần trên sequence 05 | `flags_holdout.csv` |
-| 95–135 | T5 Nguyên nhân gốc, Phiếu QC 6, quyết định | `qc6.csv`, `decision.md`, `present.pdf` |
+| 0–15 | T1 Ba nhân chứng | `TEAM.md` |
+| 15–40 | T2 Sức khỏe track, chọn ngưỡng | `ket-qua/track_health_01..04.csv`, `ket-qua/thresholds.yaml` |
+| 40–80 | T3 Chạy bộ kiểm tra, xác nhận cờ | `ket-qua/flags_01..04.csv`, `ket-qua/audit_log.csv`, `ket-qua/check_report.md` |
+| 80–95 | T4 Tag `lock-d27`, chạy một lần trên sequence 05 | `ket-qua/flags_holdout.csv` |
+| 95–135 | T5 Nguyên nhân gốc, Phiếu QC 6, quyết định, báo cáo | `ket-qua/qc6.csv`, `ket-qua/decision.md`, `ket-qua/present.pdf`, `report/team/` |
 | 135–180 | T6 Trình bày 6′ + chất vấn 3′ mỗi nhóm | — |
 
 ## Làm lab
@@ -146,8 +147,9 @@ gantt
 | `python -m labkit --health sequence_0N` | Bảng sức khỏe track: tốc độ, size_cv, yaw jump, độ lệch hình chiếu | Không giới hạn |
 | `scripts/fusion_checks_l2.py` | 6 luật viết sẵn, xuất `flags_0N.csv` | Không giới hạn; nhánh A chỉ sửa ngưỡng |
 | `scripts/thresholds.yaml` | Ngưỡng mặc định; bản của nhóm nằm ở `ket-qua/thresholds.yaml` | `calib_deg: 0.5` là tiêu chí lô, không đổi |
+| `scripts/build_cvat_task.py` & `push_cvat_labels.py` | Đóng gói zip calibration + tạo task CVAT nạp sẵn cuboid từ `labels.json` | Ghi zip ra ngoài repo (`../d27-cvat/`) |
 | CVAT local | Xem cuboid chiếu lên ảnh 3 camera | **30 lượt mở ảnh** cho cả nhóm |
-| `python -m labkit --checkpoint <mốc>` | Soát tên tệp, cột CSV, ngân sách, rò dữ liệu | Không chấm nội dung |
+| `python -m labkit --checkpoint <mốc>` | Soát tên tệp, cột CSV, ngân sách, báo cáo, rò dữ liệu | Không chấm nội dung |
 
 > [!IMPORTANT]
 > Mắt người là tài nguyên đắt. Mỗi lượt mở ảnh (bộ sequence, frame, camera mới) gắn với một `track_id` và ghi một dòng vào `audit_log.csv`. Tối đa 3 lượt mỗi track, 10 lượt mỗi sequence, 30 lượt cả nhóm. Chạy script không tốn lượt.
@@ -168,7 +170,7 @@ CVAT bỏ qua méo ống kính, nên gần mép ảnh hình chiếu lệch thêm
 
 ## Chấm và nộp
 
-100 điểm theo [RUBRIC](RUBRIC.md), cộng tối đa 10 cho `cvat_features.md`. Lúc phút 80 tạo tag `lock-d27`; coach chấm commit tag trỏ tới cho phần ngưỡng và hold-out. Nộp link fork lên LMS theo [SUBMISSION](SUBMISSION.md).
+100 điểm theo [RUBRIC.md](RUBRIC.md), cộng tối đa 10 điểm cho `ket-qua/cvat_features.md`. Lúc phút 80 tạo tag `lock-d27`; coach chấm commit tag trỏ tới cho phần ngưỡng và hold-out. Xem mẫu tên repo, cấu trúc và hạn nộp `GMT+7` tại [SUBMISSION.md](SUBMISSION.md).
 
 ## Bản đồ repo
 
@@ -176,10 +178,15 @@ CVAT bỏ qua méo ống kính, nên gần mép ảnh hình chiếu lệch thêm
 README.md  RUBRIC.md  RULES.md  CHECKPOINTS.md  TEAM.md  SUBMISSION.md
 check_setup.py  requirements.txt
 labkit/            tự kiểm theo mốc (--checkpoint) và bảng sức khỏe (--health)
-scripts/           fusion_checks_l2.py, day27_geometry.py, build_cvat_task.py, thresholds.yaml, upgrade_cvat.sh
-templates/         khuôn team.md, thresholds.yaml, flags/audit_log/qc6 CSV, check_report.md, decision.md
-ngay-27/           lab-27.md (sổ lệnh), phieu-ca-nhan.md
-docs/lab/          timer-lab-27.html
-tests/             kiểm labkit
-ket-qua/           hồ sơ nộp
+scripts/           fusion_checks_l2.py, day27_geometry.py, build_cvat_task.py, push_cvat_labels.py, thresholds.yaml, upgrade_cvat.sh
+templates/         khuôn thresholds.yaml, flags/audit_log/qc6 CSV, check_report.md, decision.md, cvat_features.md
+ngay-27/           lab-27.md (sổ lệnh), nang-cao-cvat.md, phieu-ca-nhan.md
+report/team/       group_report.md và mẫu báo cáo cá nhân MSSV_HoTen.md (kèm Exit ticket)
+docs/              lab-day27.html, lab/timer-lab-27.html, images/calib-vs-sync.svg
+tests/             kiểm labkit và push_cvat_labels
+ket-qua/           hồ sơ kết quả kỹ thuật
 ```
+
+## Góp ý bài lab
+
+[Góp ý bài lab](https://docs.google.com/forms/d/e/1FAIpQLSd8Mh7YkGEn-hnaePgbli4KqJ8-rkzCrFOIjr3YyCcrDs1UHA/viewform)

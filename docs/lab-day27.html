@@ -119,11 +119,11 @@
 
 <section class="part" id="cvat"><h2><span class="n">2b</span>Dùng CVAT trong Ngày 27</h2>
 <p>Từ CVAT <b>v2.84.0</b> (24/11/2026), task point cloud trong CVAT nhận được <b>file calibration cho ảnh liên quan (related image)</b>. Khi có file này, cuboid 3D được chiếu lên ảnh camera. Double-click vào hình chiếu sẽ nhảy tới đúng cuboid trong cảnh 3D. Đây chính là phép “kiểm chéo bằng mắt” của bài, làm ngay trong công cụ gán nhãn.</p>
-<h3>Cấu trúc task (coach chuẩn bị)</h3>
-<pre><code>sequence_0N/
-  pointcloud/000010.pcd
-  related_images/000010_pcd/cam01.jpg
-  related_images/000010_pcd/cam01.jpg.json   # calibration: tên ảnh + ".json", dạng "format": "cvat-image-meta"</code></pre>
+<h3>Cấu trúc zip task (do <code>build_cvat_task.py</code> đóng gói)</h3>
+<pre><code>000010/
+  000010.pcd
+  cam01.jpg
+  cam01.jpg.json   # calibration: tên ảnh + ".json", dạng "format": "cvat-image-meta"</code></pre>
 <ul>
 <li>Cách khác: khai báo calibration trong manifest, mục <code>meta.related_image_metadata</code>, gồm <code>intrinsic_matrix</code> 3×3 và <code>extrinsic_matrix</code> 3×4, làm phẳng theo hàng. Nếu có cả hai, CVAT dùng file <code>.json</code>.</li>
 <li>Calibration giao cho học viên là <b>calibration đã giao kèm lô</b> (có thể đã lệch, theo kế hoạch lỗi), không phải bản danh định. Nhờ vậy, camera lệch sẽ hiện ra thành cuboid chiếu lệch khỏi vật.</li>
@@ -138,7 +138,7 @@
 </table>
 <div class="box warn"><b class="t">Giới hạn cần biết</b> Honeypot của CVAT chỉ hỗ trợ task ảnh 2D, không dùng được cho 3D. Ground truth job và báo cáo chất lượng tự động chưa có xác nhận rõ cho cuboid 3D, nên Ngày 27 vẫn đo precision bằng bộ luật và nhật ký riêng. Coach nên thử tính năng chiếu cuboid trên đúng phiên bản CVAT của lớp trước buổi học.</div>
 <div class="box"><b class="t">Bộ công cụ có sẵn (k5-day27-cvat-kit)</b>
-<p><code>python scripts/build_cvat_task.py --seq data/sequence_0N --out ../d27-cvat/seq0N.zip</code> đóng gói mỗi frame thành <code>pcd + camXX.jpg + camXX.jpg.json</code> (sidecar calibration, extrinsic LiDAR→camera). Upload zip làm task point cloud, đặt tên <code>D27-&lt;NHOM&gt;-seq0N</code>. Server phải từ v2.84.0; bản cũ hơn vẫn mở ảnh nhưng không chiếu cuboid.</p>
+<p><code>python scripts/build_cvat_task.py --seq data/sequence_0N --out ../d27-cvat/seq0N.zip</code> đóng gói mỗi frame thành <code>pcd + camXX.jpg + camXX.jpg.json</code> (sidecar calibration, extrinsic LiDAR→camera). Sau đó chạy <code>python scripts/push_cvat_labels.py create --seq data/sequence_0N --zip ../d27-cvat/seq0N.zip --group &lt;NHOM&gt; --host http://localhost:8080 --user &lt;tai-khoan&gt;</code> để tạo task 3D <code>D27-&lt;NHOM&gt;-seq0N</code> và nạp sẵn cuboid từ <code>labels.json</code>. Server phải từ v2.84.0; bản cũ hơn vẫn mở ảnh nhưng không chiếu cuboid.</p>
 <p><code>scripts/fusion_checks_l2.py --seq … --thresholds ket-qua/thresholds.yaml --out ket-qua/flags_0N.csv</code> dùng cùng phép chiếu với CVAT: cờ nào báo lệch thì mở đúng frame/camera đó trong CVAT để nhìn tận mắt rồi điền <code>checked/correct</code>.</p><p><b>CVAT cũ hơn v2.84?</b> Chạy <code>bash scripts/upgrade_cvat.sh /đường/dẫn/cvat</code> (tự sao lưu volume trước khi nâng lên v2.85.0). <b>Dữ liệu VinFast:</b> <code>python3 scripts/build_cvat_task.py --seq &lt;thư mục sequence_0N&gt; --out ~/day27-private/cvat_vf.zip --cams cam01 cam03 cam05 --frames 20</code>. Dữ liệu theo thoả thuận bảo mật: không chụp, không chia sẻ, không nộp file/ảnh/nhãn VinFast; báo cáo chỉ ghi số tổng hợp.</p></div>
 </section>
 
@@ -155,7 +155,7 @@ Không nhánh nào là “dễ”. Nhánh A vẫn phải ra quyết định bàn
 <div class="bar"><span class="c1" style="flex:15">15</span><span class="c2" style="flex:25">25</span><span class="c3" style="flex:40">40</span><span class="c4" style="flex:15">15</span><span class="c5" style="flex:40">40</span><span class="c6" style="flex:45">Trình bày 45</span></div>
 <table>
 <tr><th style="width:90px">Phút</th><th>Nội dung</th><th>Sản phẩm</th></tr>
-<tr><td>0–15</td><td>Chia vai; chạy <code>check_setup.py</code>; tạo task CVAT; chạy <code>python -m labkit --checkpoint team</code>; làm bài khởi động “3 nhân chứng” (T1); coach demo “xoay camera 0,8°” (mục 2c)</td><td><code>team.md</code></td></tr>
+<tr><td>0–15</td><td>Chia vai; chạy <code>check_setup.py</code>; tạo task CVAT kèm nạp cuboid; chạy <code>python -m labkit --checkpoint team</code>; làm bài khởi động “3 nhân chứng” (T1)</td><td><code>TEAM.md</code></td></tr>
 <tr><td>15–40</td><td>Bảng sức khỏe track (lệnh có sẵn) + đọc cột độ lệch hình chiếu; chọn ngưỡng (T2)</td><td><code>track_health_01..04.csv</code>, <code>thresholds.yaml</code></td></tr>
 <tr><td>40–80</td><td>Chạy bộ kiểm tra; xác nhận cờ trên CVAT trong ngân sách 30 lượt; ghi nhật ký; đếm đúng/sai (T3)</td><td><code>flags_01..04.csv</code>, <code>audit_log.csv</code>, <code>check_report.md</code></td></tr>
 <tr><td>80–95</td><td>Khóa ngưỡng (tag <code>lock-d27</code>), nhận sequence 05, chạy <b>một lần</b> (T4)</td><td><code>flags_holdout.csv</code></td></tr>
@@ -177,23 +177,24 @@ Không nhánh nào là “dễ”. Nhánh A vẫn phải ra quyết định bàn
 
 <h3>T1 · Khởi động: ba nhân chứng (0–15′)</h3>
 <ol>
-<li>Chạy <code>python check_setup.py --data data --cvat-url http://localhost:8080</code>. Tạo task CVAT cho <code>sequence_01</code>: <pre><code>python scripts/build_cvat_task.py --seq data/sequence_01 --out ../d27-cvat/seq01.zip</code></pre> rồi upload zip làm task point cloud tên <code>D27-&lt;NHOM&gt;-seq01</code>. Mở job, kéo thanh frame, bật ảnh cam01/cam03/cam05 để thấy cuboid chiếu lên ảnh.</li>
+<li>Chạy <code>python check_setup.py --data data --cvat-url http://localhost:8080</code>. Tạo task CVAT kèm nạp sẵn cuboid cho <code>sequence_01</code>: <pre><code>python scripts/build_cvat_task.py --seq data/sequence_01 --out ../d27-cvat/seq01.zip
+python scripts/push_cvat_labels.py create --seq data/sequence_01 --zip ../d27-cvat/seq01.zip --group &lt;NHOM&gt; --host http://localhost:8080 --user &lt;tai-khoan&gt;</code></pre> Mở job <code>D27-&lt;NHOM&gt;-seq01</code>, kéo thanh frame, bật ảnh cam01/cam03/cam05 để thấy cuboid chiếu lên ảnh.</li>
 <li>Chọn một xe <b>đang đỗ</b> và một xe <b>đang chạy</b>. Với mỗi xe, trả lời: ảnh, điểm LiDAR và cuboid có khớp nhau không? (frame 0 của sequence 01 dùng để khởi động, chưa tính lượt).</li>
-<li>Điền <code>ket-qua/team.md</code> rồi chạy <code>python -m labkit --checkpoint team</code>.</li>
+<li>Điền <code>TEAM.md</code> ở thư mục gốc rồi chạy <code>python -m labkit --checkpoint team</code>.</li>
 </ol>
-<p class="ok"><b>Dấu hiệu hoàn thành:</b> <code>team.md</code> có vai; lệnh checkpoint báo OK; nhóm nói được “nhân chứng nào đang bất đồng”.</p>
+<p class="ok"><b>Dấu hiệu hoàn thành:</b> <code>TEAM.md</code> có đủ MSSV và vai; lệnh checkpoint báo OK; nhóm nói được “nhân chứng nào đang bất đồng”.</p>
 
 <h3>T2 · Bảng sức khỏe và chọn ngưỡng (15–40′)</h3>
 <ol>
-<li>Chạy cho từng sequence thực hành 01–04:<pre><code>for s in 01 02 03 04; do python -m labkit --health sequence_$s; done</code></pre>Lệnh ghi <code>ket-qua/track_health_0N.csv</code>, mỗi track một dòng.</li>
+<li>Chạy cho từng sequence thực hành 01–04 (trên Windows PowerShell xem khối lệnh trong <code>ngay-27/lab-27.md</code>):<pre><code>for s in 01 02 03 04; do python -m labkit --health sequence_$s; done</code></pre>Lệnh ghi <code>ket-qua/track_health_0N.csv</code>, mỗi track một dòng.</li>
 <li>Mở file bằng Excel/Sheets. Với mỗi cột (<code>size_cv</code>, <code>max_yaw_jump_deg</code>, <code>speed_ms</code>, <code>l_mean</code>, <code>median_residual_px</code>), sắp xếp giảm dần và nhìn <b>chỗ gãy</b>: phần lớn track có giá trị nhỏ và gần nhau, vài track vượt hẳn. Đặt ngưỡng ngay trên nhóm đông.</li>
 <li>Cột <code>median_residual_px</code> là độ lệch trung vị (px) giữa cuboid chiếu lên ảnh và box 2D; luật <code>calib_step</code> ở T3 báo camera nào có <b>bậc thang</b> (đột ngột cao lên rồi giữ nguyên). Đọc số không tốn lượt.</li>
-<li>Chép <code>scripts/thresholds.yaml</code> sang <code>ket-qua/thresholds.yaml</code> và điền (khuôn ở mục 7.2) — mỗi ngưỡng một dòng ghi lý do, ví dụ “95% track có size_cv &lt; 0,03”.</li>
+<li>Chép <code>templates/thresholds.yaml</code> sang <code>ket-qua/thresholds.yaml</code> và điền (khuôn ở mục 7.2) — mỗi ngưỡng một dòng ghi lý do sau <code># lý do:</code>, ví dụ “95% track có size_cv &lt; 0,03”.</li>
 </ol>
 <div class="box"><b class="t">Gợi ý ngưỡng (chỉ để tham khảo, nhóm phải tự kiểm trên dữ liệu)</b>
 <table>
 <tr><th>Phép đo</th><th>Ý nghĩa đơn giản</th><th>Gợi ý</th></tr>
-<tr><td>Dung sai calibration</td><td>Camera lệch xoay so với danh định</td><td><b>0,5°</b> (≈ 8 px tại 20 m), ít nhất 3 frame liên tiếp — đây là tiêu chí lô, không đổi</td></tr>
+<tr><td>Dung sai calibration</td><td>Camera lệch xoay so với danh định</td><td><b>0,5°</b> (≈ 9 px tại tâm ảnh với fx = 1000 px), ít nhất 3 frame liên tiếp — đây là tiêu chí lô, không đổi</td></tr>
 <tr><td>Kích thước hợp lý theo lớp</td><td>Xe con dài ~3–6 m, rộng 1,4–2,3 m, cao 1,2–2,2 m</td><td>Ngoài <code>car_size_range</code> → cờ <code>size_plausible</code></td></tr>
 <tr><td>Kích thước trôi</td><td>Cùng một vật mà kích thước thay đổi</td><td><code>size_cv</code> trên chỗ gãy</td></tr>
 <tr><td>Hướng lật</td><td>Hướng xe nhảy gần 180° giữa 2 frame</td><td><code>yaw_jump_deg</code> &gt; 120° (so với cột <code>max_yaw_jump_deg</code>)</td></tr>
@@ -215,19 +216,19 @@ Không nhánh nào là “dễ”. Nhánh A vẫn phải ra quyết định bàn
 <li>Xe đỗ khớp, xe chạy lệch <b>về phía trước/sau theo hướng chạy</b>, xe càng nhanh lệch càng nhiều → <b>đồng bộ</b> (<code>SNS</code>/<code>PRC</code>).</li>
 <li>Chỉ một track lệch, các track khác khớp → <b>nhãn/ID</b> (<code>LBL</code>).</li></ul></div>
 <div class="box"><b class="t">Mở rộng theo nhánh</b>
-<ul><li><b>B:</b> trong <code>fusion_checks_l2.py</code>, chép hàm <code>rule_template()</code> và viết 2 luật mới, ví dụ “đáy cuboid lơ lửng hơn 0,3 m so với mặt đất” hoặc “hai cuboid cùng lớp chồng lên nhau hơn 50%” (trùng nhãn); hàm hình học có sẵn trong <code>scripts/day27_geometry.py</code>. Chạy thử trên sequence 02: luật không được báo cờ ở đó. Lập bảng độ lệch trung vị (px) của xe đỗ và xe chạy cho từng camera.</li>
+<ul><li><b>B:</b> trong <code>fusion_checks_l2.py</code>, chép hàm <code>rule_template()</code> và viết 2 luật mới, ví dụ “đáy cuboid lơ lửng hơn 0,3 m so với mặt đất” hoặc “hai cuboid cùng lớp chồng lên nhau hơn 50%” (trùng nhãn); hàm hình học có sẵn trong <code>scripts/day27_geometry.py</code>. Chạy thử trên sequence mà nhóm nghi là sạch: luật không được báo cờ sai ở đó. Lập bảng độ lệch trung vị (px) của xe đỗ và xe chạy cho từng camera.</li>
 <li><b>C:</b> làm theo T3 của bản L2–L3. (1) CUSUM trên chuỗi độ lệch của từng camera: đặt k và h từ đoạn sạch rồi báo frame đầu tiên vượt h. (2) Hồi quy độ lệch = a × tốc độ + b trên vật chạy: a ≈ 0 và b nhảy bậc → calibration; a &gt; 0 → đồng bộ, với Δt ≈ a / (độ dài tiêu cự / khoảng cách). (3) Tính recall trên sequence thực hành, mẫu số là số lỗi nhóm đã xác nhận, và ghi rõ đây là ước lượng.</li></ul></div>
 <p class="ok"><b>Dấu hiệu hoàn thành:</b> <code>flags_01..04.csv</code>, <code>audit_log.csv</code> ≤ 30 dòng, <code>check_report.md</code> có bảng đúng/sai cho từng luật.</p>
 
 <h3>T4 · Sequence kiểm tra (80–95′)</h3>
 <ul>
-<li>Phút 80: chạy <code>python -m labkit --checkpoint flags</code>, commit <code>ket-qua/thresholds.yaml</code> và các <code>flags_0N.csv</code>, rồi gắn tag: <code>git tag lock-d27 &amp;&amp; git push origin HEAD lock-d27</code>.</li>
+<li>Phút 80: chạy <code>python -m labkit --checkpoint flags</code>, commit <code>TEAM.md</code> và <code>ket-qua/</code>, rồi gắn tag và đẩy lên fork (chạy từng lệnh trên PowerShell hoặc Bash): <code>git tag lock-d27</code> → <code>git push origin HEAD</code> → <code>git push origin lock-d27</code>.</li>
 <li>Coach phát <code>sequence_05</code>. Chạy <b>một lần</b> với ngưỡng đã khóa, nộp <code>ket-qua/flags_holdout.csv</code> và chạy <code>python -m labkit --checkpoint holdout</code>. Không chỉnh ngưỡng sau khi xem kết quả.</li>
 </ul>
 
 <h3>T5 · Nguyên nhân, Phiếu QC 6, quyết định (95–135′)</h3>
 <ol>
-<li>Với mỗi bất thường, ghi mã: <code>LBL</code> (người gán nhãn), <code>MDL</code> (pre-label của model), <code>SNS</code> (cảm biến/calibration), <code>PRC</code> (xử lý dữ liệu/đồng bộ) kèm <b>một con số</b>.</li>
+<li>Với mỗi bất thường, ghi mã: <code>LBL</code> (người gán nhãn; box ma chấp nhận cả <code>MDL</code>), <code>MDL</code> (pre-label của model / box ma), <code>SNS</code> (cảm biến/calibration; đồng bộ chấp nhận cả <code>PRC</code>), <code>PRC</code> (quy trình/xử lý dữ liệu; đồng bộ chấp nhận cả <code>SNS</code>) kèm <b>một con số</b>.</li>
 <li>Điền <code>qc6.csv</code>: mỗi dòng một camera × sequence.</li>
 <li>Viết <code>decision.md</code>: Release / Hold / Rework theo <b>đơn vị nhỏ nhất</b> có bằng chứng (một camera từ frame F, một track, hay cả sequence).</li>
 </ol>
@@ -255,28 +256,29 @@ Không nhánh nào là “dễ”. Nhánh A vẫn phải ra quyết định bàn
 <section class="part" id="san-pham"><h2><span class="n">7</span>Sản phẩm nộp &amp; khuôn mẫu</h2>
 <table>
 <tr><th>File</th><th>Nộp lúc</th><th>Nội dung</th></tr>
-<tr><td><code>team.md</code></td><td>Phút 15</td><td>Vai trò</td></tr>
-<tr><td><code>track_health_0N.csv</code>, <code>thresholds.yaml</code></td><td>Phút 40</td><td>Số đo và ngưỡng có lý do</td></tr>
-<tr><td><code>flags_0N.csv</code>, <code>audit_log.csv</code>, <code>check_report.md</code></td><td>Phút 80</td><td>Cờ, nhật ký, bảng đúng/sai</td></tr>
-<tr><td><code>flags_holdout.csv</code></td><td>Phút 95</td><td>Chạy một lần trên sequence 05</td></tr>
-<tr><td><code>qc6.csv</code>, <code>decision.md</code></td><td>Phút 135</td><td>Phiếu QC 6, quyết định</td></tr>
-<tr><td><code>present.pdf</code></td><td>Phút 135</td><td>5 slide</td></tr>
-<tr><td>Exit ticket</td><td>Phút 180</td><td>3 câu</td></tr>
+<tr><td><code>TEAM.md</code></td><td>Phút 15</td><td>Thông tin nhóm, MSSV, vai trò và ghi nhận T1</td></tr>
+<tr><td><code>ket-qua/track_health_0N.csv</code>, <code>ket-qua/thresholds.yaml</code></td><td>Phút 40</td><td>Số đo và ngưỡng có <code># lý do:</code></td></tr>
+<tr><td><code>ket-qua/flags_0N.csv</code>, <code>ket-qua/audit_log.csv</code>, <code>ket-qua/check_report.md</code></td><td>Phút 80</td><td>Cờ, nhật ký, bảng đúng/sai</td></tr>
+<tr><td><code>ket-qua/flags_holdout.csv</code></td><td>Phút 95</td><td>Chạy một lần trên sequence 05</td></tr>
+<tr><td><code>ket-qua/qc6.csv</code>, <code>ket-qua/decision.md</code></td><td>Phút 135</td><td>Phiếu QC 6, quyết định</td></tr>
+<tr><td><code>ket-qua/present.pdf</code></td><td>Phút 135</td><td>5 slide</td></tr>
+<tr><td><code>report/team/group_report.md</code> và <code>report/team/&lt;MSSV&gt;_&lt;HoTen&gt;.md</code></td><td>Phút 135</td><td>Báo cáo nhóm và báo cáo cá nhân kèm 3 câu Exit ticket</td></tr>
 </table>
 <h3>7.1 <code>flags_0N.csv</code> (do bộ kiểm tra xuất, nhóm thêm 2 cột cuối)</h3>
 <pre><code>seq,kind,cam,track_id,frame_from,frame_to,rule,value,checked,correct
 sequence_0N,calib,cam0X,,F1,F2,calib_step,"0.9 deg",yes,yes</code></pre>
 <h3>7.2 <code>thresholds.yaml</code></h3>
 <pre><code>calib_deg: 0.5          # tiêu chí lô, không đổi
-calib_min_frames: 3
+calib_min_frames: 3     # lý do: ...
+moving_px: 6.0          # lý do: ...
 size_cv: 0.05           # lý do: ...
 yaw_jump_deg: 120       # lý do: ...
 v_max_car_ms: 50        # lý do: ...
 no_support_frames: 3    # lý do: ...
 rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]</code></pre>
 <h3>7.3 <code>audit_log.csv</code></h3>
-<pre><code>seq,frame,track_id,cam,reason,finding
-sequence_0N,F,TID,cam0X,"xác nhận cờ calib_step","hình chiếu lệch phải ~40 px cả xe đỗ"</code></pre>
+<pre><code>seq,frame,track_id,cam,reviewer,reason,finding
+sequence_0N,F,TID,cam0X,P3,"xác nhận cờ calib_step","hình chiếu lệch phải ~16 px cả xe đỗ"</code></pre>
 <h3>7.4 Phiếu QC 6 (<code>qc6.csv</code>)</h3>
 <pre><code>seq,cam,calib_step_frame,sync_signature,flags_confirmed,flags_false,main_root_cause,verdict,condition</code></pre>
 <p><code>sync_signature</code> ∈ {<code>co</code>, <code>khong</code>, <code>chua_kiem</code>}; <code>verdict</code> ∈ {<code>Release</code>, <code>Hold</code>, <code>Rework</code>}.</p>
@@ -343,18 +345,18 @@ sequence_0N,F,TID,cam0X,"xác nhận cờ calib_step","hình chiếu lệch ph�
 <section class="part" id="trinh-bay"><h2><span class="n">10</span>Trình bày và chất vấn (45 phút)</h2>
   <ul>
     <li>Mỗi nhóm trình bày <b>6 phút</b>, sau đó <b>3 phút</b> chất vấn bởi nhóm được chỉ định (nhóm đối ứng đóng vai đội calibration). Với 5 nhóm: 5 × 9 = 45 phút. Với số nhóm khác, coach chia lại thời lượng.</li>
-    <li>5 slide: (1) giả thuyết và cách kiểm; (2) bộ rule và precision/recall; (3) kết quả trên sequence kiểm tra, nêu rõ phần bỏ sót hoặc cảnh báo sai đã biết; (4) nguyên nhân gốc theo camera/đoạn thời gian; (5) quyết định bàn giao và điều kiện.</li>
+    <li>5 slide (khớp <code>ngay-27/lab-27.md</code>): (1) ngưỡng và lý do; (2) một cờ đúng và một cờ sai kèm precision/recall; (3) phân biệt calibration và đồng bộ; (4) kết quả trên sequence 05; (5) quyết định bàn giao và điều kiện.</li>
     <li>Nhóm làm phần nâng cao (mục 8.1) thêm slide thứ 6: danh sách tính năng CVAT đề xuất và <b>trình diễn trực tiếp tối đa 2 phút</b> tính năng đã làm; thời gian này nằm trong 6 phút của nhóm.</li>
     <li>Câu hỏi chất vấn phải trích ít nhất một con số trong bài của nhóm được hỏi. “Chưa kiểm” là câu trả lời hợp lệ khi đúng sự thật.</li>
     <li>Cuối buổi coach công bố điểm tổng hợp từng nhóm; không công bố nhãn chuẩn hay vị trí lỗi cụ thể.</li>
   </ul>
 </section>
 
-<section class="part" id="exit"><h2><span class="n">11</span>Exit ticket (3 câu)</h2>
+<section class="part" id="exit"><h2><span class="n">11</span>Exit ticket (3 câu — ghi trong <code>report/team/&lt;MSSV&gt;_&lt;HoTen&gt;.md</code>)</h2>
   <ol>
-    <li>Nêu một quan sát trên chuỗi cho phép phân biệt sai lệch calibration với sai lệch đồng bộ thời gian, và giải thích vì sao.</li>
-    <li>Nhóm đã dùng bao nhiêu lượt mở ảnh, và lượt nào mang lại thông tin nhiều nhất? Điều gì có thể đo bằng script thay cho lượt đó?</li>
-    <li>Nêu một kết luận của nhóm mà bạn chưa chắc chắn, và phép đo nào sẽ làm nó chắc chắn hơn.</li>
+    <li>Xe đỗ khớp ảnh nhưng xe chạy lệch 10 px. Lỗi nhiều khả năng ở đâu, mã nguyên nhân gì?</li>
+    <li>Vì sao phải khóa ngưỡng trước khi chạy sequence 05?</li>
+    <li>Cờ <code>implied_speed</code> báo 80 m/s ở một xe con. Hai nguyên nhân có thể, và một lượt mở ảnh để phân biệt.</li>
   </ol>
 </section>
 
