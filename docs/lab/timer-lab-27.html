@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>Đồng hồ Lab 27</title>
+<style>body{font-family:system-ui;background:#111;color:#eee;text-align:center;margin:0;padding:2rem}
+#t{font-size:22vw;font-variant-numeric:tabular-nums}#s{font-size:4vw}li{font-size:1.4rem;list-style:none;opacity:.5}li.on{opacity:1;color:#ffb300}
+button{font-size:1.4rem;margin:.3rem}</style>
+<div id="s">Sẵn sàng</div><div id="t">00:00</div>
+<button onclick="go()">Bắt đầu</button><button onclick="pause()">Tạm dừng</button><button onclick="reset()">Đặt lại</button>
+<ul id="l"></ul>
+<script>
+const P=[[0,"T1 Ba nhân chứng"],[15,"T2 Sức khỏe track, ngưỡng"],[40,"T3 Bộ kiểm tra, xác nhận cờ"],[80,"T4 Tag lock-d27, sequence 05"],[95,"T5 Nguyên nhân, QC 6, quyết định"],[135,"T6 Trình bày"],[180,"Hết giờ"]];
+let el=0,run=null;const l=document.getElementById("l");
+P.forEach(([m,n])=>{const li=document.createElement("li");li.textContent=`${m}′ ${n}`;l.append(li)});
+function draw(){const m=Math.floor(el/60),s=el%60;document.getElementById("t").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+let k=0;P.forEach(([mm],i)=>{if(m>=mm)k=i});document.getElementById("s").textContent=P[k][1];[...l.children].forEach((c,i)=>c.className=i===k?"on":"")}
+function go(){if(!run)run=setInterval(()=>{el++;draw()},1000)}function pause(){clearInterval(run);run=null}function reset(){pause();el=0;draw()}draw();
+</script></html>

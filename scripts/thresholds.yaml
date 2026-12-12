@@ -1,0 +1,13 @@
+# Day 27 thresholds. Branch A: change only these numbers and say why in decision.md.
+calib_deg: 0.5          # per-camera median residual, converted to degrees
+calib_min_frames: 3     # consecutive frames before a calib/sync flag is raised
+moving_px: 6.0          # moving-minus-parked residual gap (px) -> time-sync suspect
+moving_speed_ms: 1.0    # a track faster than this counts as moving
+size_cv: 0.05           # size change > 2*size_cv vs first frames -> size_drift
+yaw_jump_deg: 120       # heading jump between frames -> yaw_flip
+v_max_car_ms: 50        # implied speed above this -> ID switch / bad box
+no_support_frames: 3
+min_points: 10
+match_gate_px: 120
+car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]

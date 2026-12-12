@@ -1,0 +1,13 @@
+# Day 27 · ngưỡng của nhóm. Mỗi dòng một lý do lấy từ track_health_0N.csv.
+calib_deg: 0.5          # tiêu chí lô, không đổi
+calib_min_frames: 3     # lý do:
+moving_px: 6.0          # lý do:
+moving_speed_ms: 1.0    # lý do:
+size_cv: 0.05           # lý do:
+yaw_jump_deg: 120       # lý do:
+v_max_car_ms: 50        # lý do:
+no_support_frames: 3    # lý do:
+min_points: 10
+match_gate_px: 120
+car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260" font-family="system-ui,sans-serif" font-size="14">
+<rect width="720" height="260" fill="#fff"/>
+<text x="180" y="28" text-anchor="middle" font-weight="700" fill="#1a3355">Lệch calibration (SNS)</text>
+<text x="540" y="28" text-anchor="middle" font-weight="700" fill="#1a3355">Lệch đồng bộ thời gian (SNS)</text>
+<line x1="360" y1="15" x2="360" y2="245" stroke="#ccc"/>
+<g><rect x="40" y="60" width="120" height="70" fill="#e8eef7" stroke="#1a3355"/><rect x="58" y="72" width="120" height="70" fill="none" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/><text x="100" y="165" text-anchor="middle">Xe đỗ: lệch</text></g>
+<g><rect x="200" y="60" width="120" height="70" fill="#e8eef7" stroke="#1a3355"/><rect x="218" y="72" width="120" height="70" fill="none" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/><text x="260" y="165" text-anchor="middle">Xe chạy: lệch như nhau</text></g>
+<g><rect x="400" y="60" width="120" height="70" fill="#e8eef7" stroke="#1a3355"/><rect x="400" y="60" width="120" height="70" fill="none" stroke="#2f8f5b" stroke-width="2" stroke-dasharray="6 4"/><text x="460" y="165" text-anchor="middle">Xe đỗ: khớp</text></g>
+<g><rect x="560" y="60" width="120" height="70" fill="#e8eef7" stroke="#1a3355"/><rect x="590" y="60" width="120" height="70" fill="none" stroke="#b54708" stroke-width="2" stroke-dasharray="6 4"/><text x="620" y="165" text-anchor="middle">Xe chạy: lệch theo tốc độ</text></g>
+<text x="180" y="210" text-anchor="middle" fill="#555">Bước nhảy từ một frame rồi giữ nguyên</text>
+<text x="540" y="210" text-anchor="middle" fill="#555">Chỉ hiện khi có xe chạy trong khung</text>
+<text x="360" y="245" text-anchor="middle" fill="#888" font-size="12">Khung liền: vật thật trong ảnh · Khung đứt: cuboid chiếu từ LiDAR</text>
+</svg>
