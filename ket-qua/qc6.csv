@@ -1,0 +1,16 @@
+seq,cam,calib_step_frame,sync_signature,flags_confirmed,flags_false,main_root_cause,verdict,condition
+sequence_01,cam01,khong,khong,1,0,LBL,Rework,"Chỉ Rework track 3 frame 10-19: đưa l từ 5.44 về 4.35 m (trung vị 10 frame đầu); mọi track khác trên cam01 Release (residual trung vị 2.4 px, 189 quan sát)"
+sequence_01,cam03,8,khong,2,0,SNS,Hold,"cam03 frame 0-7 Release (1.4 px xe đỗ, 2.9 px xe chạy). Frame 8-19 Hold tới khi đội hiệu chuẩn sửa cam_to_velo cam03 (log đổi ở frame 8, lệch 1.10 deg) và chạy lại calib_step ra trung vị <= 9 px; kèm Rework track 3 như cam01"
+sequence_01,cam05,khong,khong,1,0,LBL,Rework,"Chỉ Rework track 3 frame 10-19 như cam01; cam05 Release (2.4 px xe đỗ, 2.2 px xe chạy)"
+sequence_02,cam01,khong,khong,0,0,,Release,
+sequence_02,cam03,khong,khong,0,0,,Release,
+sequence_02,cam05,khong,khong,0,0,,Release,
+sequence_03,cam01,khong,khong,3,0,LBL,Rework,"Chỉ Rework track 2 frame 6-9 (yaw cộng 180 deg) và trả ID track 4<->6 cho frame 12-19; cam01 Release cho phần còn lại (2.2 px xe đỗ, 1.7 px xe chạy)"
+sequence_03,cam03,khong,khong,3,0,LBL,Rework,"Như cam01: Rework track 2 frame 6-9 và ID track 4<->6 frame 12-19; cam03 Release cho phần còn lại (2.1 / 2.2 px)"
+sequence_03,cam05,khong,co,4,0,SNS,Hold,"Hold cam05 frame 0-19 tới khi dời mốc thời gian ảnh cam05 khoảng -0.21 s (hoặc lấy lại ảnh đúng mốc) và chạy lại: moving_only không cờ, xe chạy - xe đỗ < 5 px; kèm Rework track 2, 4, 6 như cam01"
+sequence_04,cam01,khong,khong,2,0,LBL,Rework,"Chỉ Rework track 5 (l 9.50 m cả 20 frame, đưa về kích thước xe thật ~4.5 m) và xóa track 90 frame 4-11 (box ma, 0 điểm LiDAR); cam01 Release cho phần còn lại"
+sequence_04,cam03,khong,khong,2,0,LBL,Rework,"Như cam01: Rework track 5, xóa track 90; cam03 Release cho phần còn lại"
+sequence_04,cam05,khong,khong,2,0,LBL,Rework,"Như cam01: Rework track 5, xóa track 90; cam05 Release cho phần còn lại"
+sequence_05,cam01,12,khong,3,0,SNS,Hold,"cam01 frame 0-11 Release (xe đỗ 2.5 px). Frame 12-19 Hold tới khi hiệu chuẩn lại cam_to_velo cam01 (log đổi ở frame 12, 0.75 deg; 13.4 px xe đỗ, 12.4 px xe chạy) và calib_step không còn cờ; kèm Rework ID track 3<->8 frame 15-19"
+sequence_05,cam03,khong,khong,2,0,LBL,Rework,"Chỉ trả ID track 3<->8 cho frame 15-19; cam03 Release cho phần còn lại (2.3 / 2.6 px)"
+sequence_05,cam05,khong,khong,2,0,LBL,Rework,"Chỉ trả ID track 3<->8 cho frame 15-19; cam05 Release cho phần còn lại (2.2 / 2.1 px)"
