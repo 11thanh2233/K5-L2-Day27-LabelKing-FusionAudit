@@ -45,7 +45,7 @@ Trung vị độ lệch (px), xe đỗ = speed ≤ 2 m/s. Số trong ngoặc là
 
 Câu chốt: xe đỗ track 2 lệch 15.8 px, xe chạy track 8 lệch 18.3 px trên cam03 frame 8 (seq 01) → calibration. Xe đỗ track 6 lệch 1.7 px, xe chạy track 8 lệch 15.6 px trên cam05 frame 2 (seq 03) → đồng bộ.
 
-Bảng đầy đủ cho cả 12 camera × sequence: `ket-qua/tinh-nang/nhanh_c.csv`.
+Bảng đầy đủ cho cả 15 camera × sequence (seq 01–05): `ket-qua/tinh-nang/nhanh_c.csv`.
 
 ## Nhánh C
 
@@ -70,3 +70,28 @@ Bảng đầy đủ cho cả 12 camera × sequence: `ket-qua/tinh-nang/nhanh_c.c
 **Recall** = 7/7 họ lỗi nhóm xác nhận bằng mắt trên seq 01–04 (calib cam03, đồng bộ cam05, size drift, yaw lật, ID swap, size phi lý, box ma). Mẫu số là số lỗi chính nhóm tìm được, nên đây là ước lượng lạc quan: lỗi mà cả luật lẫn mắt cùng bỏ sót thì không nằm trong mẫu số. Recall theo khoảng frame thấp hơn: cờ đồng bộ phủ frame 0–9 trên 20 frame lỗi (10/20).
 
 Recall trên lỗi tự gieo (biết đáp án) nằm ở `ket-qua/cvat_features.md`, mục phép thử ngược.
+
+## Sequence 05 (hold-out)
+
+Chạy một lần sau tag `lock-d27` bằng đúng luật và ngưỡng tại tag, ra `ket-qua/flags_holdout.csv`. Tệp cờ giữ nguyên như lúc chạy, cột `checked`/`correct` để trống. Kết quả mở ảnh ghi ở bảng dưới và trong `audit_log.csv` (5 lượt seq05, tổng 21/30).
+
+| Luật | Cờ báo | Đã xem | Đúng | Sai | Precision (đúng/đã xem) | Ghi chú |
+| --- | ---: | ---: | ---: | ---: | --- | --- |
+| calib_step | 1 | 1 | 1 | 0 | 1/1 | cam01 frame 12–19, 0.75°; mở f11 và f12 |
+| implied_speed | 2 | 2 | 2 | 0 | 2/2 | track 3 (94.6 m/s) và 8 (90.9 m/s) tráo ID ở 14→15; mở f14, f15 cam05 |
+| moving_only, size_plausible, size_drift, no_support, ground_contact, points_drop | 0 | – | – | – | – | không cờ |
+| **Tổng** | **3** | **3** | **3** | **0** | **3/3** | |
+
+Calibration hay đồng bộ trên seq 05 (trung vị px, số trong ngoặc là số quan sát):
+
+| Camera | Đoạn | Xe đỗ | Xe chạy | Dốc a (px per m/s) | Chặn b (px) | Đọc |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| cam01 | từ frame 12 (CUSUM bắt đầu và báo ở frame 12) | **13.4** (48) | **12.4** (24) | −0.27 | 14.8 | **calibration**: xe đỗ lệch như xe chạy; calib log cam01 đổi ở frame 12 |
+| cam03 | frame 0–19 | 2.3 (85) | 2.6 (64) | 0.04 | 2.5 | sạch |
+| cam05 | frame 0–19 | 2.2 (100) | 2.1 (63) | −0.04 | 2.8 | sạch |
+
+Câu chốt: xe đỗ track 2 trên cam01 lệch 2.5 px ở frame 11 rồi 19.3 px ở frame 12; xe chạy track 7 và 9 cùng frame lệch 10.9 và 11.4 px; cam03 và cam05 cùng frame vẫn 1.4–2.7 px.
+
+Kiểm thêm một chỗ không có cờ: track 1 lệch tới 14.4 px ở frame 1–11 trên cam01. Mở f1 cam01 thì đó là xe gần bị cắt mép ảnh, box vẫn ôm xe, không phải lỗi.
+
+Recall trên seq 05 = 2/2 họ lỗi nhóm xác nhận bằng mắt (calibration cam01, ID swap 3 ↔ 8). Giống seq 01–04, mẫu số chỉ gồm lỗi nhóm tự tìm được. Theo phép thử ngược, luật không thấy calib dưới 0.5°, size drift 5–8 % và box ma dài 1 frame, nên chưa loại được khả năng seq 05 còn lỗi nhỏ hơn các mức đó.
