@@ -1,0 +1,13 @@
+seq,cam,cusum_onset,cusum_alarm,n_obs,parked_px,n_parked,moving_px,n_moving,slope_px_per_ms,intercept_px,lag_s,lag_residual_px
+sequence_01,cam01,,,189,2.4,120,2.0,69,-0.0,2.8,,
+sequence_01,cam03,8,8,85,18.7,48,20.5,37,-0.1,20.7,,
+sequence_01,cam05,,,160,2.4,100,2.2,60,0.0,2.7,,
+sequence_02,cam01,,,170,1.7,100,2.3,70,0.06,2.1,,
+sequence_02,cam03,,,131,1.6,60,3.1,71,0.11,2.1,,
+sequence_02,cam05,,,140,2.1,80,2.5,60,0.03,2.5,,
+sequence_03,cam01,,,189,2.2,120,1.7,69,-0.04,2.8,,
+sequence_03,cam03,,,149,2.1,80,2.2,69,0.04,2.2,,
+sequence_03,cam05,0,4,161,2.1,100,9.6,61,1.98,1.3,0.21,2.7
+sequence_04,cam01,,,196,2.6,120,2.1,76,-0.08,4.1,,
+sequence_04,cam03,,,136,1.8,60,2.9,76,0.09,2.3,,
+sequence_04,cam05,,,143,3.1,80,2.3,63,-0.12,4.0,,
