@@ -1,0 +1,18 @@
+# Day 27 · ngưỡng của nhóm LabelKing. Mỗi dòng một lý do lấy từ track_health_0N.csv và bảng residual theo camera × frame (seq 01–04).
+calib_deg: 0.5          # tiêu chí lô, không đổi
+calib_min_frames: 3     # lý do: 208 ô camera×frame sạch có residual trung vị tối đa 0.25° (p99 0.24°), chưa ô nào vượt 0.5° dù 1 frame; giữ 3 frame (0.3 s) để một frame che khuất không thành cờ, cam03 seq01 vượt liền 12 frame
+moving_px: 5.0          # lý do: hiệu (xe chạy − xe đỗ) trên 208 ô camera×frame sạch có trung vị −0.02 px, p99 4.0 px, max 4.48 px; đặt 5.0 ngay trên max sạch, seq03 cam05 frame 0–9 đo 6.5–13.5 px
+moving_speed_ms: 2.0    # lý do: 24 track đỗ có speed_ms 0.36–0.75 (rung nhãn), 16 track chạy 6.77–13.36; 2.0 nằm trong khoảng trống, cách đuôi xe đỗ gần 3 lần
+size_cv: 0.05           # lý do: 40/43 track size_cv = 0; seq03 track 4 và 6 = 0.021 (l đổi 4.42↔4.48 do đổi ID, 1.4 %); seq01 track 3 = 0.111 (l 4.35→5.44, +25 %); luật bắt khi lệch > 2×0.05 = 10 %, nằm giữa 1.4 % và 25 %
+yaw_jump_deg: 90        # lý do: 42/43 track có max_yaw_jump_deg = 0.0, chỉ seq03 track 2 = 180.0; xe 10 Hz không quay quá vài độ mỗi frame, 90 bắt cả lật 180° lẫn lật nửa vời
+v_max_car_ms: 40        # lý do: vận tốc suy ra lớn nhất của track sạch là 14.1 m/s (seq01 track 10); seq03 track 4/6 nhảy 84.5 m/s ở frame 11→12; 40 m/s (144 km/h) gấp ~2.8 lần đuôi sạch
+no_support_frames: 2    # lý do: 42 track thật có ít nhất 336 điểm LiDAR trong box ở mọi frame (840 box); seq04 track 90 có 0 điểm 8/8 frame; hạ 3→2 để bắt cả box ma ngắn, rủi ro cờ sai gần 0 vì sàn 336 điểm
+min_points: 10
+match_gate_px: 120
+car_size_range: {l: [3.0, 6.0], w: [1.4, 2.3], h: [1.2, 2.2]}
+rules_on: [calib_step, moving_only, size_plausible, size_drift, implied_speed, no_support]
+# Nhánh B: hai luật thêm, chạy bằng ket-qua/tinh-nang/luat_nhanh_b.py (script gốc bỏ qua các khóa này)
+rules_b: [ground_contact, points_drop]
+ground_tol_m: 0.3       # đáy cuboid lệch khỏi trung vị đáy các xe cùng frame quá 0.3 m
+points_drop_ratio: 0.3  # số điểm trong box < 30 % trung vị của chính track
+points_drop_frames: 2   # ít nhất 2 frame liền
