@@ -49,7 +49,7 @@ Bảng đầy đủ cho cả 12 camera × sequence: `ket-qua/tinh-nang/nhanh_c.c
 
 ## Nhánh C
 
-**CUSUM** trên residual trung vị theo frame của từng camera (μ, σ robust trên mọi ô của sequence; k = 1.0σ, h = 8). Trên 10 camera×sequence không lỗi, tổng S cao nhất là 4.7 (seq04 cam05), nên h = 8 còn biên 1.7 lần.
+**CUSUM** trên residual trung vị theo frame của từng camera (μ = trung vị, σ = 1.4826 × MAD trên mọi ô của sequence; k = 1.0σ, h = 8). Trên 10 camera×sequence không lỗi, tổng S cao nhất là 4.7 (seq04 cam05), nên h = 8 còn biên 1.7 lần.
 
 | Seq | Camera | Frame CUSUM bắt đầu | Frame báo | Ghi chú |
 | --- | --- | ---: | ---: | --- |
